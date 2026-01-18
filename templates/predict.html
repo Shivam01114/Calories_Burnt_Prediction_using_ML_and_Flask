@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>METABURN AI | Prediction Console</title>
+<link rel="stylesheet" href="/static/css/style.css">
+
+<style>
+.predict-wrapper{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:40px;
+  animation:fadeUp 1s ease;
+}
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:none;}
+}
+
+.status{font-size:.85rem;color:#22c55e;margin-bottom:10px;}
+.card h2 span{color:#7c3aed;}
+input:focus, select:focus{box-shadow:0 0 0 2px rgba(124,58,237,.4);}
+.btn-row{display:flex;gap:12px;margin-top:20px;}
+.btn-alt{background:#020617;border:1px solid #1f2937;}
+
+.result-box{
+  margin-top:25px;
+  padding:20px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#0f172a,#020617);
+  display:none;
+}
+
+.meter{
+  height:6px;
+  background:#020617;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.meter-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#22c55e,#7c3aed);
+  transition:width .6s;
+}
+
+/* ================= AI PANEL ================= */
+.ai-panel{
+  background:linear-gradient(180deg,#020617,#0f172a);
+  border:1px solid #1f2937;
+  border-radius:18px;
+  padding:28px;
+  min-height:520px;
+  overflow:auto;
+}
+
+.ai-panel h2{color:#38bdf8;margin-bottom:12px;}
+
+.ai-text{
+  font-size:.95rem;
+  line-height:1.75;
+  white-space:pre-wrap;
+  color:#e5e7eb;
+}
+
+.good{color:#22c55e;}
+.warn{color:#facc15;}
+.bad{color:#ef4444;}
+
+.cursor{
+  display:inline-block;
+  animation:blink 1s infinite;
+}
+@keyframes blink{
+  0%,50%,100%{opacity:1;}
+  25%,75%{opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="/">Home</a>
+
+  {% if session.get("user_id") %}
+    <a href="/dashboard">Dashboard</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <a href="#" onclick="logoutConfirm()" style="color:#ef4444;">Sign Out</a>
+  {% else %}
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+  {% endif %}
+
+</nav>
+
+<div class="container predict-wrapper">
+
+<!-- LEFT -->
+<div class="card">
+  <div class="status" id="status">● AI Ready</div>
+  <h2>🔥 <span>Calories Burnt</span> Prediction</h2>
+
+  <label>Gender</label>
+  <select id="gender">
+    <option value="male">Male</option>
+    <option value="female">Female</option>
+  </select>
+
+  <label>Age</label>
+  <input id="age" type="number">
+
+  <label>Height (cm)</label>
+  <input id="height" type="number">
+
+  <label>Weight (kg)</label>
+  <input id="weight" type="number">
+
+  <label>Workout Duration (min)</label>
+  <input id="duration" type="number">
+
+  <label>Heart Rate</label>
+  <input id="heart_rate" type="number">
+
+  <label>Body Temperature (°C)</label>
+  <input id="body_temp" type="number">
+
+  <div class="btn-row">
+    <button onclick="predictUI()">Predict</button>
+    <button class="btn-alt" onclick="demoFill()">Demo</button>
+    <button class="btn-alt" onclick="clearForm()">Clear</button>
+  </div>
+
+  <div class="result-box" id="resultBox">
+    <h3 id="result"></h3>
+    <div class="meter"><div class="meter-bar" id="meter"></div></div>
+  </div>
+</div>
+
+<!-- RIGHT : AI FITNESS INSIGHT -->
+<div class="ai-panel">
+  <h2>🔮 AI Fitness Insight</h2>
+  <div id="aiTyping" class="ai-text">
+    Run a prediction to receive a detailed AI-driven fitness analysis.
+    <span class="cursor">|</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ================= TYPEWRITER ================= */
+function typeWriter(text, elementId, speed=15){
+  const el=document.getElementById(elementId);
+  el.innerHTML="";
+  let i=0;
+  const timer=setInterval(()=>{
+    if(i<text.length){
+      el.innerHTML+=text.charAt(i);
+      i++;
+    }else{
+      el.innerHTML+='<span class="cursor">|</span>';
+      clearInterval(timer);
+    }
+  },speed);
+}
+
+/* ================= PREDICT ================= */
+async function predictUI(){
+  status.innerText="● Predicting...";
+
+  const payload={
+    gender:gender.value,
+    age:+age.value,
+    height:+height.value,
+    weight:+weight.value,
+    duration:+duration.value,
+    heart_rate:+heart_rate.value,
+    body_temp:+body_temp.value
+  };
+
+  const res=await fetch("/predict-calories",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  });
+
+  const data=await res.json();
+  if(data.error){alert(data.error);return;}
+
+  result.innerText=`🔥 Calories Burnt: ${data.calories}`;
+  resultBox.style.display="block";
+  meter.style.width="92%";
+  status.innerText="● Prediction Complete";
+
+  generateDeepInsight(data.calories,payload);
+}
+
+/* ================= AI DEEP ANALYSIS ================= */
+function generateDeepInsight(calories,p){
+  let text=`
+🧠 METABURN AI – DEEP FITNESS ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔥 CALORIE OUTPUT
+Your workout burned approximately ${calories} calories.
+This reflects a ${calories>350?"high-intensity":"moderate-intensity"} training session.
+
+❤️ HEART RATE INTERPRETATION
+Average heart rate recorded: ${p.heart_rate} BPM.
+${p.heart_rate>140
+?"This indicates cardiovascular stress. Reduce intensity or extend recovery."
+:p.heart_rate>115
+?"This range is ideal for fat-burn and endurance adaptation."
+:"Heart rate was low, suggesting room for intensity improvement."}
+
+⏱ WORKOUT DURATION IMPACT
+Total workout duration: ${p.duration} minutes.
+${p.duration>=40
+?"Excellent duration for sustained calorie expenditure."
+:p.duration>=25
+?"Good session, but extending by 10–15 minutes may enhance results."
+:"Short session; longer workouts increase metabolic efficiency."}
+
+🌡 BODY TEMPERATURE STATUS
+Measured body temperature: ${p.body_temp}°C.
+${p.body_temp>39
+?"Elevated temperature detected — prioritize hydration and cooldown."
+:"Body temperature is within a safe physiological range."}
+
+🎯 AI-GENERATED RECOMMENDATIONS
+• Nutrition: ${calories>350?"Increase protein & electrolytes":"Maintain balanced carbs & protein"}
+• Training: ${p.heart_rate>120?"Schedule a recovery-focused session next":"You can safely increase load next workout"}
+• Recovery: Ensure 7–8 hours of quality sleep for muscle repair
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+🤖 AI Confidence Level: 98.5%
+`;
+
+  typeWriter(text,"aiTyping");
+}
+
+/* ================= UTIL ================= */
+function demoFill(){
+  age.value=28;height.value=172;weight.value=70;
+  duration.value=30;heart_rate.value=110;body_temp.value=40;
+}
+function clearForm(){
+  document.querySelectorAll("input").forEach(i=>i.value="");
+  resultBox.style.display="none";
+  meter.style.width="0%";
+  status.innerText="● AI Ready";
+  typeWriter(
+    "Run a prediction to receive a detailed AI-driven fitness analysis.",
+    "aiTyping",
+    20
+  );
+}
+function logoutConfirm(){
+  if(confirm("Are you sure you want to logout?")){
+    window.location.href="/logout";
+  }
+}
+</script>
+
+</body>
+</html>

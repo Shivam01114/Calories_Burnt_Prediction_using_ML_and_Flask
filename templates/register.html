@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Create Account | METABURN AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* SAME THEME AS LOGIN */
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at top,#020617,#020617 60%),
+    linear-gradient(120deg,rgba(34,197,94,.18),rgba(124,58,237,.15));
+  font-family:Inter,sans-serif;
+}
+
+.auth-card{
+  width:440px;
+  background:linear-gradient(180deg,#0f172a,#020617);
+  border:1px solid #1f2937;
+  border-radius:26px;
+  padding:42px;
+  box-shadow:0 0 60px rgba(34,197,94,.25);
+  animation:floatIn .9s ease;
+}
+
+@keyframes floatIn{
+  from{opacity:0;transform:translateY(40px) scale(.95);}
+  to{opacity:1;transform:none;}
+}
+
+.logo{
+  text-align:center;
+  font-size:1.9rem;
+  font-weight:900;
+  color:#22c55e;
+}
+.logo span{color:#7c3aed;}
+
+.subtitle{
+  text-align:center;
+  color:#9ca3af;
+  font-size:.9rem;
+  margin:10px 0 28px;
+}
+
+label{
+  font-size:.75rem;
+  color:#9ca3af;
+}
+input{
+  width:100%;
+  margin:6px 0 18px;
+  padding:14px;
+  border-radius:14px;
+  border:1px solid #1f2937;
+  background:#020617;
+  color:#e5e7eb;
+}
+input:focus{
+  outline:none;
+  border-color:#22c55e;
+  box-shadow:0 0 0 2px rgba(34,197,94,.35);
+}
+
+button{
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:16px;
+  font-weight:800;
+  background:linear-gradient(90deg,#22c55e,#7c3aed);
+  color:white;
+  cursor:pointer;
+}
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 30px rgba(34,197,94,.4);
+}
+
+.links{
+  margin-top:22px;
+  text-align:center;
+}
+.links a{
+  font-size:.8rem;
+  color:#38bdf8;
+  text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="auth-card">
+  <div class="logo">CREATE <span>ACCOUNT</span></div>
+  <div class="subtitle">Join METABURN AI fitness intelligence</div>
+
+  <form method="POST">
+    <label>Name</label>
+    <input name="name" required placeholder="Your full name">
+
+    <label>Email</label>
+    <input type="email" name="email" required placeholder="you@example.com">
+
+    <label>Password</label>
+    <input type="password" name="password" required placeholder="Strong password">
+
+    <button type="submit">REGISTER</button>
+  </form>
+
+  <div class="links">
+    <a href="/login">Already have an account? Login</a>
+  </div>
+</div>
+
+</body>
+</html>

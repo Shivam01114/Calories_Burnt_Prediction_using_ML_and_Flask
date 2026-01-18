@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>METABURN AI | Calorie Intelligence Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+
+<style>
+:root{
+  --bg:#0a0e14;
+  --panel:#111827;
+  --panel2:#0f172a;
+  --border:#1f2937;
+  --violet:#7c3aed;
+  --green:#22c55e;
+  --cyan:#38bdf8;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+
+body{
+  background:var(--bg);
+  font-family:Inter,sans-serif;
+  overflow-x:hidden;
+}
+
+/* HUD GRID */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+/* COMMON */
+.section{padding:90px 0;}
+.hidden{opacity:0; transform:translateY(30px); transition:1s;}
+.show{opacity:1; transform:none;}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:70px;
+  align-items:center;
+}
+
+/* LEFT */
+.control h1{
+  font-size:3rem;
+  line-height:1.2;
+}
+.control h1 span{color:var(--violet);}
+.control p{
+  color:var(--muted);
+  margin:25px 0 30px;
+  max-width:540px;
+}
+
+/* QUOTE */
+.quote{
+  margin-top:25px;
+  font-size:.95rem;
+  color:var(--cyan);
+  font-style:italic;
+}
+
+/* BUTTONS */
+.btn{
+  padding:14px 26px;
+  border-radius:10px;
+  font-weight:600;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text);
+  cursor:pointer;
+}
+.btn-primary{
+  background:var(--violet);
+  border:none;
+}
+.btn-secondary{
+  border-color:var(--cyan);
+  color:var(--cyan);
+}
+.btn:hover{transform:translateY(-2px);}
+
+/* RIGHT PANEL */
+.system{
+  background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:30px;
+}
+
+/* METRICS */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+  margin-bottom:25px;
+}
+.metric{
+  background:#020617;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+}
+.metric h2{color:var(--green);}
+.metric span{color:var(--muted); font-size:.85rem;}
+
+/* PROGRESS */
+.progress{
+  height:8px;
+  background:#020617;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:18px;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--violet),var(--green));
+  transition:width .4s;
+}
+
+/* CONSOLE */
+.console{
+  background:#020617;
+  border-radius:14px;
+  padding:18px;
+  font-family:monospace;
+  color:#a5b4fc;
+  height:200px;
+  overflow:hidden;
+}
+.console-line{margin-bottom:6px;}
+
+/* EXTRA CONTROL STRIP */
+.control-strip{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+.control-strip button{
+  font-size:.85rem;
+}
+
+/* FLOW */
+.flow{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:30px;
+}
+.flow-box{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:28px;
+  transition:.4s;
+}
+.flow-box:hover{
+  transform:translateY(-6px);
+  border-color:var(--violet);
+}
+
+/* POPUP */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.popup-box{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:35px;
+  max-width:420px;
+  text-align:center;
+}
+.popup-box h3{color:var(--violet);}
+.popup-box p{color:var(--muted); margin:15px 0;}
+/* MANIFESTO PANEL */
+.manifesto-panel{
+  position:relative;
+  margin-top:35px;
+  padding:28px 32px;
+  border-radius:18px;
+  background:
+    linear-gradient(180deg, rgba(124,58,237,.08), rgba(0,0,0,.2)),
+    #0b1020;
+  border:1px solid rgba(124,58,237,.25);
+  overflow:hidden;
+}
+
+/* soft animated glow */
+.manifesto-glow{
+  position:absolute;
+  inset:-40%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(124,58,237,.25), transparent 60%),
+    radial-gradient(circle at 70% 70%, rgba(34,197,94,.18), transparent 60%);
+  animation: drift 8s linear infinite;
+  pointer-events:none;
+}
+
+@keyframes drift{
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+
+/* main text */
+.manifesto-text{
+  position:relative;
+  font-size:1.35rem;
+  line-height:1.5;
+  font-weight:600;
+  letter-spacing:.3px;
+  color:#e5e7eb;
+  z-index:2;
+}
+
+.manifesto-text span{
+  background:linear-gradient(90deg,#7c3aed,#22c55e);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+/* sub description */
+.manifesto-sub{
+  position:relative;
+  margin-top:14px;
+  font-size:.95rem;
+  color:#9ca3af;
+  max-width:520px;
+  z-index:2;
+}
+/* ARCHITECTURE POPUP */
+#architecturePopup{
+  display:none;
+}
+
+.draggable{
+  cursor:move;
+}
+
+/* ARCHITECTURE FLOW */
+.architecture{
+  margin:25px 0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+}
+
+.node{
+  background:linear-gradient(135deg,#1e293b,#020617);
+  border:1px solid var(--violet);
+  padding:12px 28px;
+  border-radius:14px;
+  color:#e5e7eb;
+  animation:pulseNode 2s infinite;
+}
+
+.arrow{
+  color:var(--green);
+  font-size:1.2rem;
+  animation:arrowMove 1.5s infinite;
+}
+
+@keyframes arrowMove{
+  0%{opacity:.3;}
+  50%{opacity:1;}
+  100%{opacity:.3;}
+}
+
+@keyframes pulseNode{
+  0%{box-shadow:0 0 5px var(--violet);}
+  50%{box-shadow:0 0 20px var(--green);}
+  100%{box-shadow:0 0 5px var(--violet);}
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a href="/">Home</a>
+
+  {% if session.get("user_id") %}
+    <a href="/predict">Predict</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/about">About</a>
+    <a href="/contact">Contact</a>
+    <a href="#" onclick="logoutConfirm()" style="color:#ef4444;">Sign Out</a>
+  {% else %}
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+  {% endif %}
+
+</nav>
+
+
+
+<!-- HERO -->
+<div class="container hero section">
+
+  <!-- LEFT -->
+  <div class="control hidden">
+    <h1><span>METABURN AI</span><br>Calorie Intelligence Platform</h1>
+
+    <p>
+      A high-precision fitness intelligence system that continuously evaluates
+      physiological signals using an optimized XGBoost regression engine.
+    </p>
+
+    <div style="display:flex;gap:14px;">
+      <a href="/login" class="btn btn-primary">Login to Start</a>
+      <a href="/register" class="btn btn-secondary">Create Account</a>
+
+      <button class="btn btn-secondary" onclick="boot()">Initialize System</button>
+      <button class="btn" onclick="openPopup()">About Platform</button>
+    </div>
+
+    <div class="manifesto-panel">
+  <div class="manifesto-glow"></div>
+
+  <div class="manifesto-text" id="manifesto">
+    Precision is not motivation.<br>
+    <span>It is engineered.</span>
+  </div>
+
+  <div class="manifesto-sub">
+    METABURN AI continuously analyzes physiological signals to
+    transform raw effort into measurable energy intelligence.
+  </div>
+</div>
+
+
+  </div>
+
+  <!-- RIGHT -->
+  <div class="system hidden">
+
+    <!-- METRICS -->
+    <div class="metrics">
+      <div class="metric"><h2 id="acc">0%</h2><span>Model Accuracy</span></div>
+      <div class="metric"><h2 id="sessions">0</h2><span>Sessions Analysed</span></div>
+      <div class="metric"><h2>XGBoost</h2><span>ML Core</span></div>
+      <div class="metric"><h2 class="green">LIVE</h2><span>System Status</span></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <!-- CONSOLE -->
+    <div class="console" id="console"></div>
+
+    <!-- EXTRA CONTROLS -->
+    <div class="control-strip">
+      <button class="btn" onclick="systemCheck()">System Check</button>
+      <button class="btn" onclick="simulate()">Simulate Load</button>
+      <button class="btn" onclick="openArchitecture()">View Architecture</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- FLOW -->
+<div class="container section">
+<h2 class="hidden">System Processing Pipeline</h2>
+<div class="flow">
+  <div class="flow-box hidden"><h3>Signal Capture</h3><p>User metrics collected securely.</p></div>
+  <div class="flow-box hidden"><h3>Feature Encoding</h3><p>Numerical transformation pipeline.</p></div>
+  <div class="flow-box hidden"><h3>ML Inference</h3><p>XGBoost regression execution.</p></div>
+  <div class="flow-box hidden"><h3>Calorie Estimation</h3><p>Real-time output generation.</p></div>
+</div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="popup-box">
+    <h3>METABURN AI</h3>
+    <p>
+      A production-grade calorie prediction platform using
+      physiological signals and machine learning.
+    </p>
+    <button class="btn btn-primary" onclick="closePopup()">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===============================
+   SCROLL REVEAL
+================================ */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add("show");
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll(".hidden").forEach(el => obs.observe(el));
+
+
+/* ===============================
+   CONSOLE + PROGRESS
+================================ */
+const consoleBox = document.getElementById("console");
+const bar = document.getElementById("bar");
+
+function runLogs(logArray, speed = 500) {
+  consoleBox.innerHTML = "";
+  bar.style.width = "0%";
+  let i = 0;
+
+  const interval = setInterval(() => {
+    if (i < logArray.length) {
+      consoleBox.innerHTML += `<div class="console-line">> ${logArray[i]}</div>`;
+      bar.style.width = ((i + 1) / logArray.length * 100) + "%";
+      consoleBox.scrollTop = consoleBox.scrollHeight;
+      i++;
+    } else {
+      clearInterval(interval);
+    }
+  }, speed);
+}
+
+/* ===============================
+   BOOT SYSTEM
+================================ */
+const bootLogs = [
+  "Booting METABURN AI core...",
+  "Loading trained XGBoost model...",
+  "Syncing physiological pipeline...",
+  "Validating inference engine...",
+  "System operational ✔"
+];
+
+function boot() {
+  runLogs(bootLogs, 600);
+}
+
+
+/* ===============================
+   SYSTEM CHECK (ADVANCED)
+================================ */
+const systemCheckLogs = [
+  "Running CPU diagnostics...",
+  "CPU load: 14% (Optimal)",
+  "Checking memory allocation...",
+  "Memory usage: Stable",
+  "Validating ML model weights...",
+  "XGBoost integrity: Verified",
+  "Testing API endpoints...",
+  "API latency: 112ms",
+  "Sensor pipeline: Active",
+  "System check completed ✔"
+];
+
+function systemCheck() {
+  runLogs(systemCheckLogs, 500);
+}
+
+
+/* ===============================
+   SIMULATE LOAD (STRESS TEST)
+================================ */
+const loadSimulationLogs = [
+  "Initializing stress simulation...",
+  "Simulating 500 concurrent users...",
+  "Requests per second: 1,240",
+  "Injecting load into inference engine...",
+  "Latency spike detected (212ms)",
+  "Auto-scaling model resources...",
+  "Load stabilized",
+  "System performance optimal ✔"
+];
+
+function simulate() {
+  runLogs(loadSimulationLogs, 450);
+}
+
+
+/* ===============================
+   LIVE METRICS
+================================ */
+let sessions = 0;
+
+setInterval(() => {
+  if (sessions < 5200) sessions += Math.floor(Math.random() * 60 + 80);
+  document.getElementById("sessions").innerText = sessions;
+  document.getElementById("acc").innerText = "98.5%";
+}, 150);
+
+
+/* ===============================
+   MANIFESTO ROTATION
+================================ */
+const manifestoData = [
+  {
+    main: "Precision is not motivation.<br><span>It is engineered.</span>",
+    sub: "METABURN AI transforms physiological signals into measurable calorie intelligence."
+  },
+  {
+    main: "Calories are not guessed.<br><span>They are computed.</span>",
+    sub: "Machine learning replaces assumptions with data-driven energy estimation."
+  },
+  {
+    main: "Every heartbeat is data.<br><span>Every session trains the model.</span>",
+    sub: "Continuous inference improves accuracy over time."
+  },
+  {
+    main: "Discipline feeds the system.<br><span>Data refines it.</span>",
+    sub: "Optimized XGBoost regression ensures low error output."
+  }
+];
+
+let manifestoIndex = 0;
+
+setInterval(() => {
+  const main = document.getElementById("manifestoMain");
+  const sub = document.getElementById("manifestoSub");
+  if (!main || !sub) return;
+
+  main.style.opacity = 0;
+  sub.style.opacity = 0;
+
+  setTimeout(() => {
+    main.innerHTML = manifestoData[manifestoIndex].main;
+    sub.innerText = manifestoData[manifestoIndex].sub;
+    main.style.opacity = 1;
+    sub.style.opacity = 1;
+    manifestoIndex = (manifestoIndex + 1) % manifestoData.length;
+  }, 300);
+}, 4500);
+
+
+/* ===============================
+   POPUP CONTROLS
+================================ */
+function openPopup() {
+  document.getElementById("popup").style.display = "flex";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+
+/* ===============================
+   ARCHITECTURE POPUP (MOVABLE)
+================================ */
+function openArchitecture() {
+  document.getElementById("architecturePopup").style.display = "flex";
+}
+
+function closeArchitecture() {
+  document.getElementById("architecturePopup").style.display = "none";
+}
+
+/* DRAGGABLE ARCHITECTURE PANEL */
+const archBox = document.getElementById("archBox");
+let isDragging = false, offsetX = 0, offsetY = 0;
+
+if (archBox) {
+  archBox.addEventListener("mousedown", e => {
+    isDragging = true;
+    offsetX = e.clientX - archBox.offsetLeft;
+    offsetY = e.clientY - archBox.offsetTop;
+  });
+
+  document.addEventListener("mouseup", () => isDragging = false);
+
+  document.addEventListener("mousemove", e => {
+    if (!isDragging) return;
+    archBox.style.left = (e.clientX - offsetX) + "px";
+    archBox.style.top = (e.clientY - offsetY) + "px";
+  });
+}
+function logoutConfirm(){
+  if(confirm("Are you sure you want to sign out?")){
+    window.location.href = "/logout";
+  }
+}
+</script>
+
+
+<!-- ARCHITECTURE POPUP -->
+<div class="popup" id="architecturePopup">
+  <div class="popup-box draggable" id="archBox">
+    <h3>METABURN AI – System Architecture</h3>
+
+    <div class="architecture">
+      <div class="node">User Input</div>
+      <div class="arrow">↓</div>
+      <div class="node">Feature Encoder</div>
+      <div class="arrow">↓</div>
+      <div class="node">XGBoost Model</div>
+      <div class="arrow">↓</div>
+      <div class="node">Calories Prediction</div>
+      <div class="arrow">↓</div>
+      <div class="node">Analytics Dashboard</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="closeArchitecture()">Close</button>
+  </div>
+</div>
+
+</body>
+</html>

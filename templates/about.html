@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>METABURN AI | Performance System</title>
+
+<link rel="stylesheet" href="/static/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#020617;
+  --panel:#030712;
+  --border:#1f2937;
+  --violet:#7c3aed;
+  --green:#22c55e;
+  --cyan:#38bdf8;
+  --text:#e5e7eb;
+  --muted:#9ca3af;
+}
+
+body{
+  background:radial-gradient(circle at top,#030712,#020617 65%);
+  font-family:Inter,sans-serif;
+  overflow-x:hidden;
+}
+
+/* HUD GRID */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;
+}
+
+/* SCANLINE */
+.scan{
+  position:fixed;
+  top:-100%;
+  left:0;
+  right:0;
+  height:200%;
+  background:linear-gradient(transparent,rgba(34,197,94,.05),transparent);
+  animation:scan 6s infinite linear;
+  pointer-events:none;
+}
+@keyframes scan{
+  from{transform:translateY(-50%);}
+  to{transform:translateY(50%);}
+}
+
+/* HERO */
+.hero{
+  min-height:90vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:0 8%;
+}
+
+.hero h1{
+  font-size:4.2rem;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.hero h1 span{color:var(--green);}
+.hero p{
+  max-width:700px;
+  margin-top:20px;
+  color:var(--muted);
+  font-size:1.1rem;
+}
+
+/* LIVE METRICS */
+.live{
+  display:flex;
+  gap:40px;
+  margin-top:35px;
+}
+.metric{
+  font-size:.9rem;
+}
+.metric b{
+  display:block;
+  font-size:1.8rem;
+  color:var(--green);
+}
+
+/* BUTTONS */
+.actions{
+  display:flex;
+  gap:14px;
+  margin-top:35px;
+}
+.btn{
+  padding:14px 28px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:#020617;
+  color:var(--text);
+  font-weight:600;
+  cursor:pointer;
+}
+.btn.primary{
+  background:linear-gradient(90deg,var(--green),var(--violet));
+  border:none;
+}
+.btn:hover{transform:translateY(-2px);}
+
+/* SECTION */
+.section{
+  padding:100px 8%;
+}
+.section h2{
+  font-size:2.2rem;
+  margin-bottom:35px;
+}
+.section h2 span{color:var(--green);}
+
+/* MODULE GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:30px;
+}
+
+/* MODULE */
+.module{
+  background:linear-gradient(180deg,#020617,#020617);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:32px;
+  position:relative;
+  overflow:hidden;
+  transition:.4s;
+}
+.module::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at top right,rgba(124,58,237,.18),transparent 60%);
+}
+.module:hover{
+  border-color:var(--violet);
+  box-shadow:0 0 40px rgba(124,58,237,.15);
+}
+
+.module h3{
+  font-size:1.4rem;
+  color:var(--cyan);
+}
+.module p{
+  margin-top:14px;
+  color:var(--muted);
+  font-size:.95rem;
+}
+
+/* EXPANDABLE DATA */
+.expand{
+  margin-top:18px;
+  display:none;
+  font-size:.9rem;
+  line-height:1.7;
+}
+.expand.active{display:block;}
+
+/* COMMAND BAR */
+.command{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.command button{
+  font-size:.85rem;
+  padding:8px 14px;
+}
+
+/* SCROLL REVEAL */
+.reveal{
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s;
+}
+.reveal.show{
+  opacity:1;
+  transform:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="scan"></div>
+
+<nav>
+  <a href="/">Home</a>
+
+  {% if session.get("user_id") %}
+    <a href="/predict">Predict</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/contact">Contact</a>
+    <a href="#" onclick="logoutConfirm()" style="color:#ef4444;">Sign Out</a>
+  {% else %}
+    <a href="/login">Login</a>
+    <a href="/register">Register</a>
+  {% endif %}
+
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>METABURN <span>AI</span></h1>
+  <p>
+    A next-generation fitness intelligence system engineered to
+    quantify human energy output with machine-learning precision.
+  </p>
+
+  <div class="live">
+    <div class="metric"><b id="m1">0</b>Sessions Analyzed</div>
+    <div class="metric"><b id="m2">0%</b>Accuracy</div>
+    <div class="metric"><b id="m3">LIVE</b>System Status</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="scrollToSec('engine')">System Engine</button>
+    <button class="btn" onclick="scrollToSec('science')">Performance Logic</button>
+    <button class="btn" onclick="scrollToSec('control')">Control Panel</button>
+  </div>
+</section>
+
+<!-- ENGINE -->
+<section class="section reveal" id="engine">
+  <h2>⚙ <span>System</span> Engine</h2>
+
+  <div class="grid">
+    <div class="module">
+      <h3>Signal Intake</h3>
+      <p>Physiological data is captured and synchronized in real time.</p>
+      <div class="command">
+        <button class="btn" onclick="toggle(this)">View Signals</button>
+      </div>
+      <div class="expand">
+        Heart rate dynamics<br>
+        Duration-intensity curve<br>
+        Thermal response mapping
+      </div>
+    </div>
+
+    <div class="module">
+      <h3>ML Inference Core</h3>
+      <p>XGBoost regression evaluates energy expenditure patterns.</p>
+      <div class="command">
+        <button class="btn" onclick="toggle(this)">Model Flow</button>
+      </div>
+      <div class="expand">
+        Gradient boosted trees<br>
+        Error minimization loop<br>
+        Non-linear signal modeling
+      </div>
+    </div>
+
+    <div class="module">
+      <h3>Analytics Output</h3>
+      <p>Predictions are visualized and benchmarked instantly.</p>
+      <div class="command">
+        <button class="btn" onclick="toggle(this)">Metrics</button>
+      </div>
+      <div class="expand">
+        Session calories<br>
+        Trend intelligence<br>
+        Performance deviations
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCIENCE -->
+<section class="section reveal" id="science">
+  <h2>🧠 <span>Performance</span> Logic</h2>
+
+  <div class="module">
+    <p>
+      METABURN AI operates on the principle that
+      <b>energy expenditure must be computed, not estimated</b>.
+    </p>
+    <p>
+      With a Mean Absolute Error of ~1.48, the system achieves
+      production-grade accuracy across diverse fitness profiles.
+    </p>
+
+    <div class="command">
+      <button class="btn" onclick="pulse()">Stress Test</button>
+      <button class="btn" onclick="pulse()">Calibration</button>
+      <button class="btn" onclick="pulse()">Diagnostics</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTROL -->
+<section class="section reveal" id="control">
+  <h2>🎛 <span>Control</span> Panel</h2>
+
+  <div class="grid">
+    <div class="module">
+      <h3>Adaptive Intelligence</h3>
+      <p>System adapts based on user behavior and session patterns.</p>
+    </div>
+    <div class="module">
+      <h3>Scalable Architecture</h3>
+      <p>Designed for expansion across users and analytics layers.</p>
+    </div>
+    <div class="module">
+      <h3>Security & Integrity</h3>
+      <p>Data integrity and inference stability maintained.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+/* SCROLL REVEAL */
+const obs=new IntersectionObserver(e=>{
+  e.forEach(i=>i.isIntersecting && i.target.classList.add("show"))
+},{threshold:.15});
+document.querySelectorAll(".reveal").forEach(el=>obs.observe(el));
+
+function scrollToSec(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+/* TOGGLE MODULE DATA */
+function toggle(btn){
+  btn.parentElement.nextElementSibling.classList.toggle("active");
+}
+
+/* LIVE METRICS */
+let a=0;
+setInterval(()=>{
+  if(a<5200) a+=120;
+  document.getElementById("m1").innerText=a;
+  document.getElementById("m2").innerText="98.5%";
+},120);
+
+function pulse(){
+  document.body.style.boxShadow="0 0 60px rgba(34,197,94,.3) inset";
+  setTimeout(()=>document.body.style.boxShadow="",300);
+}
+
+function logoutConfirm(){
+  if(confirm("Are you sure you want to sign out?")){
+    window.location.href = "/logout";
+  }
+}
+
+</script>
+
+</body>
+</html>
